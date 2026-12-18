@@ -1,0 +1,35 @@
+# blender-story-reel
+
+A Claude Code / AI-agent skill for making short story reels and films in Blender with rigged cartoon characters, built from a real reviewer's corrections. It holds:
+- a review → fix → re-review loop to follow before any long render;
+- a checklist of every mistake a human reviewer actually caught: hands that look like stumps, thumbs bent backwards, a glass that reads as a computer mouse, lips that never close, collars merged with the chin, and more;
+- scripts that catch those mistakes automatically.
+
+## Install
+
+```bash
+git clone https://github.com/thisisfaizi/blender-story-reel-skill.git
+ln -s "$PWD/blender-story-reel-skill/skills/blender-story-reel" ~/.claude/skills/blender-story-reel
+```
+
+## What's inside
+
+- `SKILL.md`: the loop and the checklist.
+- `references/corrections-log.md`: each correction, with what the reviewer saw, the cause, the fix, and the check that catches it.
+- `references/hands-and-grips.md`, `references/lip-sync.md`, `references/blender-studio-characters.md`.
+- `scripts/check_overlap.py`: a numeric BVH overlap pass (props vs bodies, bodies vs furniture).
+- `scripts/solve_grip.py`: solves natural finger and thumb curls around a held prop with zero overlap.
+- `scripts/render_stills.py`: review stills plus close-ups aimed at bones.
+- `scripts/phonemes.py` + `scripts/lipsync_visemes.py`: phoneme-driven lip sync from a voice track; works for Urdu and Hindi.
+
+The skill is written for the rust-blender-mcp / headless `blender -b` workflow, and works with any Blender 4.x–5.x.
+
+## Changes
+
+- 1.0.0: first version, 22 corrections from one dialogue reel.
+
+## Credits
+
+Character notes refer to the CC-BY characters Snow, Vincent and Einar © Blender Foundation | studio.blender.org.
+
+MIT License.

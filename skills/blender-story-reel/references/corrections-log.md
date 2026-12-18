@@ -1,0 +1,151 @@
+# Corrections log
+
+Each entry is a correction a human reviewer made on a real 9:16 dialogue reel: three rigged cartoon characters at a roadside tea stall, a phone and a tea glass held in hand, and Urdu voice-over. Format: **Seen** (the reviewer's words or what they saw) → **Cause** → **Fix** → **Check that catches it next time**.
+
+Append new entries at the bottom. Keep them generic.
+
+---
+
+## Characters and casting
+
+### 1. Realistic characters rejected
+- **Seen:** "I don't like these characters, let's move to cartoons but realistic."
+- **Cause:** photoreal humans (MakeHuman, BlenderKit) fall into the uncanny valley at reel size.
+- **Fix:** use the stylised Blender Studio characters (Snow, Vincent, Einar; CC-BY), recoloured and dressed for the story.
+- **Check:** show a lineup board of the whole cast, in one style, before dressing anyone.
+
+### 2. Robot arm on the old man
+- **Seen:** "Make his arm original, like his other arm."
+- **Cause:** Einar ships with a robotic left arm.
+- **Fix:** delete every robot part. Mirror the human right arm (sleeve, glove, fingers) and its bones to the left, and patch the jacket's shoulder hole with a mirrored copy. Test the new arm by bending it.
+- **Check:** render front, back and top views of the shoulder with the arm lowered and raised.
+
+### 3. Beard that did not read as a beard
+- **Seen:** "This is not a beard at all; better fix his face and remove the beard."
+- **Fix:** removed it; clean-shaven face.
+- **Check:** at phone size, would a viewer name the feature? If not, remove it.
+
+### 4. Skin tone
+- **Seen:** "Make their colours/skin tone a bit brown."
+- **Fix:** warm brown for all three characters, including lips and arms so the body matches the face. Re-check the bald scalp highlight too.
+- **Check:** lineup board under the shot lighting, all characters side by side.
+
+### 5. Mixed art styles
+- **Seen:** (raised during casting) one realistic character next to two Pixar-like ones reads as two different films.
+- **Fix:** tone down the outlier, or pick a character in the shared style.
+
+---
+
+## Clothes
+
+### 6. Vests wrong
+- **Seen:** "Vests are not correct."
+- **Cause:** a thin, body-hugging shell with jagged cut edges and a large white V.
+- **Fix:** give the garment thickness, use clean straight cuts and the original hem and neck edges, and remove the V. The waistcoat got a fitted body, a narrow front V, a button placket and pockets.
+
+### 7. Puffer vest looks worn backwards
+- **Seen:** "The puffer jacket is looking the opposite side."
+- **Cause:** the collar was low at the front and high at the back, like a hood.
+- **Fix:** make the stand-up collar even all the way round, with the zip running up to the top of the collar.
+- **Check:** front and back views side by side. The collar height must match.
+
+### 8. Collar close-up wrong
+- **Seen:** "Not correct looking from here."
+- **Cause:** a thick tube collar standing away from the neck, and a pale strip for the zip.
+- **Fix:** a thin collar close to the neck and a dark metal zip line with a puller.
+
+### 9. Collar merged with skin
+- **Seen:** "It's looking merged with skin."
+- **Cause:** the chin sank into the front of the collar.
+- **Fix:** lower the front of the collar and leave a visible neck gap.
+- **Check:** a side close-up of chin and collar, plus a numeric distance from the chin to the collar.
+
+### 10. Vest painted onto the body
+- **Seen:** "Still."
+- **Cause:** the vest followed every body contour (chest, belly, waist), so it looked painted on.
+- **Fix:** the vest hangs straight and boxy from the chest, with a visible gap in side view and even quilting.
+- **Check:** look at the side view of every garment and ask whether cloth would really drape like that.
+
+### 11. Kameez shape
+- **Seen:** "The young man's kameez is not right from here."
+- **Cause:** loose shalwar legs poked out under the kameez as round blobs, and the kameez was a straight box.
+- **Fix:** keep the shalwar hidden under the kameez, flare the kameez slightly with soft folds, and curve the hem up at the sides with slits.
+
+### 12. Pen through the ear
+- **Seen:** "Pencil crossing ear."
+- **Fix:** tuck it between the ear and the head, then measure the clearance from both (about 0.5 mm).
+- **Check:** numeric distance, plus side, top and back zooms.
+
+### 13. Shalwar legs
+- **Seen:** "Fix legs" (with lines drawn on the screenshot).
+- **Cause:** the trousers bulged at the calf and pinched in at the knee.
+- **Fix:** a straight fall from the kameez hem to the ankle, front and back, with a slight gather at the ankle, soft folds and a gap between the legs.
+
+---
+
+## Staging and furniture
+
+### 14. Chairs facing the wrong way; hands through armrests; chair post through a thigh
+- **Seen:** "All have issues, why don't you first see the images by zoom-in and decide yourself before render?"
+- **Cause:** chairs were 40° off the characters' facing, and contact was judged from full-size sheets.
+- **Fix:** compute each chair's facing from the seat to the table, and pose against it. Zoom every body/furniture contact.
+- **Check:** numeric facing check, plus `check_overlap.py` hands/legs vs furniture.
+
+### 15. Legs through the table, knees in its edge
+- **Seen:** found by the numeric overlap pass after the reviewer caught other overlaps.
+- **Fix:** narrow the table (scale x 0.84), move it back, and move one chair out.
+- **Check:** `check_overlap.py`. Normal seat compression of trousers is the only flag that is allowed.
+
+---
+
+## Hands and props
+
+### 16. Phone dangling through fingers at the knee
+- **Seen:** "Are you blind, why these errors?" (screenshot of a hand at the knee)
+- **Cause:** a gesture pose for the other hand reset the phone arm to its rest pose.
+- **Fix:** build every gesture pose as the holding pose plus the gesturing arm.
+- **Check:** render a still at every gesture key, not just three per shot.
+
+### 17. The chai glass looked like a computer mouse
+- **Seen:** "What is this?"
+- **Cause:** the glass was opaque white and lay flat along the fingers.
+- **Fix:** a clear glass (alpha 0.06, low specular, blended, backface culling) with tea visible inside, held upright in the fist with the thumb up. The fingers are keyed to close once it is in the hand.
+- **Second cause:** a later line in the build script reset alpha to 0.22. Search for every assignment to the material.
+- **Check:** "Would a viewer instantly recognise the object?"
+
+### 18. Hair tuft left on a bald head
+- **Seen:** "Remove this part of hair, make him bald, keep the beard only."
+- **Fix:** hide the main groom **and** its "messy" variant. Keep the beard, eyebrows and lashes.
+- **Check:** zoom on the temples and the back of the head from every shot camera.
+
+### 19. Lip sync not perfect
+- **Seen:** "The lip sync is not perfect."
+- **Cause:** the jaw followed loudness only, so it never closed and never rounded.
+- **Fix:** a phoneme-driven pipeline (see `lip-sync.md`): lips close for about 3 frames on m/b/p, round on o/u and wide on i/e. Shapes lead the sound by 1 frame, and loudness only scales the opening.
+- **Check:** a test clip with audio; step frame by frame through words with m/b/p.
+
+### 20. Fingers look like stumps ("toonda"); the thumb bends back
+- **Seen:** "The old man's hands are not correct, the thumb and fingers are like stumps, and the other characters' hands are fine." Then: "Original hands of humans don't move like his hands."
+- **Causes:**
+  1. Einar's hand-back is a separate pale-beige "glove" mesh next to dark-brown fingers, so at reel size the fingers looked cut off.
+  2. Every phalanx was curled 66°, giving tight sausage fists.
+  3. The thumb was curled about the wrong axis and folded backwards under the hand.
+  4. The phone was placed on the wrong side: the right hand's palm faces the opposite local axis from the left.
+- **Fix:**
+  - Tint the glove material: multiply its base colour by about (0.45, 0.26, 0.19) to match the fingers.
+  - Use graded curls (0 / 70 / 20°), solved against the phone with zero overlap.
+  - Swing the thumb at its base bone so it lies along the phone's side.
+  - Put the phone across the palm on the side the fingers actually curl toward.
+- **Check:** compare this character's hands with the others' hands in colour and shape. Render a close-up camera aimed at each wrist from each shot's direction.
+
+---
+
+## Delivery
+
+### 21. Credits at the end
+- **Seen:** "Credits are not needed at the end of the video; if needed, only characters, small, not Blender."
+- **Fix:** remove the on-screen credit. Put the CC-BY attribution in the post caption.
+
+### 22. Reviewer screenshots from an old version
+- **Seen:** the reviewer marked issues while the old MP4 was playing and the fix was still rendering.
+- **Fix:** when you play an old version, say clearly that it is old. Reply with crops from the new frames.

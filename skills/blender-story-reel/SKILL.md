@@ -1,0 +1,82 @@
+---
+name: blender-story-reel
+description: "Make a short story reel or film in Blender with rigged cartoon characters (dialogue, lip sync, props in hands, furniture, several shots) and get it past a picky human reviewer the first time. Use when building or reviewing character shots, posing hands that hold a phone/glass/cup, fixing fingers or thumbs that look wrong, adding lip sync from a voice track, dressing characters (vests, kameez, shalwar, hair, beard), seating characters on chairs and benches, or before starting any long render. Built from a real list of corrections a client made; read references/corrections-log.md before the first review."
+metadata:
+  version: 1.0.0
+---
+
+# Blender story reel
+
+A reviewer watches the reel at phone size and catches what you passed in review: a thumb bent backwards, a phone floating through fingers, a glass that reads as a computer mouse, a collar merged with the chin, lips that never close. Every rule here comes from a correction a real reviewer made. Follow the loop and the checklist, and render only after both are clean.
+
+## The loop: review → fix → re-review → only then render
+
+1. **Render review stills before any long render.** For every shot: start, middle, end, and every pose change (gesture keys, prop pick-ups). Render at ≥50 % resolution with the real shot camera (`scripts/render_stills.py`).
+2. **Crop-zoom every risky region.** Do not judge from a contact sheet. Zoom on faces, both hands, every held prop, every place a body touches furniture, and the hairline. Zoom crops at 2–3× are where the reviewer's eye goes.
+3. **Ask the viewer test, not the "does it touch" test.** For each crop ask: *would a viewer instantly recognise the object and the grip?* Also: *does this hand look like the other characters' hands?* If one character differs in colour or shape, that is the bug.
+4. **Run the numeric overlap pass** (`scripts/check_overlap.py`): held props vs the owner's body, hands and legs vs furniture, every ~6 frames. Stills miss whole pose segments; this doesn't.
+5. **Fix, then re-render the same stills and re-check.** Keep looping until a full pass finds nothing. Never say "all fine" while the overlap pass still flags something real.
+6. **Long render last.** Render only the shots a fix touches: project the changed parts into each shot camera to find them. Delete stale frames first if the renderer skips existing files.
+7. **After the render, check again.** Zoom the final frames at the same spots before handing over.
+
+When the reviewer sends a screenshot, first check whether it comes from an **old** version. Then fix the cause in the build script, not in the render.
+
+## Checklist: things reviewers caught (details in references/corrections-log.md)
+
+**Hands and grips** (most corrections were here)
+- A hand-back mesh (glove, wrist cuff) in a different colour from the fingers makes fingers read as stumps. Tint it to the finger skin.
+- Never apply one big curl to every phalanx. Real grips are graded: knuckle 0–20°, middle 50–70°, tip 20–40°. Solve the curls against the prop with overlap = 0 (`scripts/solve_grip.py`).
+- The thumb must wrap the prop or lie along its side, never fold backwards under the hand. Find each rig's real palm side numerically: curl a finger and see which local axis the tip moves along. It can differ between the left and right hands of the same rig.
+- A phone lies across the palm, with the fingers over its far edge. It is never on the back of the hand, and never between straight fingers.
+- A glass stands upright in the fist: thumb up, glass axis along the thumb-side wrist axis, fingers keyed to close only once it is held.
+- Gesture poses for the free hand must not reset the arm that holds the prop. Build gesture poses as "holding pose + other arm".
+
+**Props**
+- Glass must look like glass: very low alpha (~0.06), low specular, blended, with visible tea inside. An opaque white glass reads as a mouse.
+- Check that no later line in the script overrides a material setting you just changed (search for the material name).
+- `hide_render` keyframes override manual hides. In probes, hide with scale or mute the F-curve.
+
+**Faces, hair, lip sync**
+- Lip sync must be phoneme-driven: lips close on m/b/p, round on o/u, wide on i/e. Amplitude-only jaw never closes and the reviewer notices (`scripts/phonemes.py` + `scripts/lipsync_visemes.py`).
+- After making a character bald, hunt down every hair object (main groom, the "messy" variant, proxies, peach fuzz). One tuft at the temple gets caught.
+- A beard that does not read as a beard at phone size: remove it rather than ship it.
+
+**Clothes**
+- Vests and jackets: stand-up collars must be even all round, never higher at the back (it looks worn backwards). Keep a visible gap between collar and chin (otherwise "merged with skin"). Use a thin dark metal zip, not a pale strip. Puffer vests hang straight and boxy; they are not body-paint tight.
+- Shalwar falls straight from the kameez hem to the ankle: no calf bulge, no knee pinch. The kameez flares slightly, has soft folds and side slits, and loose trouser legs must not poke out of it.
+- Small accessories (a pen behind the ear) must not cross the ear or the head. Measure the clearance.
+
+**Staging**
+- Chairs face the table: check each prop's facing against the character's facing numerically (one set was 40° off).
+- Legs, knees and hands vs table legs, edges and armrests: the overlap pass finds these. Fix by moving or scaling furniture, not by bending the body.
+- Mixing art styles in one cast (realistic next to Pixar-like) reads as two films. Pick characters in one style. If a character has a non-human part (a robot arm), mirror the human arm instead.
+- Skin tones for South Asian characters: warm brown. Re-check all characters together after changing one.
+
+**Delivery**
+- No credits or tool names on screen unless asked. Put CC-BY attribution in the post caption, e.g. "Characters: Snow, Vincent, Einar © Blender Foundation | studio.blender.org (CC-BY)".
+- No text in scenes except the end card.
+- Back up the previous MP4 before overwriting it. Report what changed and what is still rendering.
+
+## References
+
+- `references/corrections-log.md`: every correction, with what the reviewer saw, the root cause, the fix, and the check that would have caught it. **Append to it after every new correction.**
+- `references/hands-and-grips.md`: how to find palm axes, solve a grip, and pose the thumb; per-rig notes.
+- `references/lip-sync.md`: the phoneme → viseme pipeline, the viseme table, and rig mouth controls.
+- `references/blender-studio-characters.md`: practical notes on the CC-BY Blender Studio characters Snow, Vincent and Einar (bones, meshes, gotchas).
+
+## Scripts (run with `blender -b file.blend -P script.py -- args`)
+
+- `scripts/check_overlap.py`: numeric BVH overlap pass driven by a small JSON config.
+- `scripts/solve_grip.py`: grid-search finger curls (and the thumb) so a held prop has zero overlap and the fingertips wrap its far edge.
+- `scripts/render_stills.py`: render chosen frames at review resolution, plus 2× crops around named bones.
+- `scripts/phonemes.py` (plain Python with torch and transformers): audio → timed phonemes (wav2vec2 espeak CTC; no phonemizer needed).
+- `scripts/lipsync_visemes.py` (plain Python): phonemes + loudness + speaker segments → per-frame jaw open and corner round/wide values per character.
+
+## Keeping this skill current
+
+Each time a reviewer corrects something:
+1. Add an entry to `references/corrections-log.md`.
+2. Add a one-line rule to the checklist above if it is new.
+3. If a script would have caught it, extend the script.
+
+Keep entries generic: no client names, contact details or local paths.
