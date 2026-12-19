@@ -177,3 +177,9 @@ Append new entries at the bottom. Keep them generic.
 - **Cause:** the phone's far edge sat just past the knuckles. The proximal phalanges (4.7 cm) ran straight past it and the curl (0/70/20) hooked in the air, 2–3 cm from the phone. The overlap check passed because nothing touched at all.
 - **Fix:** keep the phone back flush on the palm (2 mm). Solve the curls per finger so each fingertip bone is about 9 mm (one finger radius) from the phone, with zero overlap: index/middle 0/85/85, ring 0/105/55, pinky 20/95/55.
 - **Check:** render a camera looking down the prop's long axis, plus front and back views. Air between the palm and the prop, or fingertips not on the prop, means it is not a grip.
+
+### 27. Re-render that rendered nothing
+- **Seen:** after a fix, the "re-render" of four shots finished in 3 minutes and the MP4 still showed the old hands.
+- **Cause:** the resumable render script skips frames whose PNGs already exist in its per-shot cache. Deleting only the final JPGs made it copy the old PNGs again.
+- **Fix:** after any scene change, move aside the cached PNGs of every changed shot, not only the final plates.
+- **Check:** a re-render that finishes much faster than seconds-per-frame × frames did nothing. Compare one changed frame against the review still before building the video.
