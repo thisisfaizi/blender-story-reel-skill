@@ -33,3 +33,4 @@ The skill is written for the rust-blender-mcp / headless `blender -b` workflow, 
 Character notes refer to the CC-BY characters Snow, Vincent and Einar © Blender Foundation | studio.blender.org.
 
 MIT License.
+- 1.0.1: tested solve_grip.py and render_stills.py on a real scene. Fixed the close-up camera being overridden by camera-bound markers, and the auto palm side flipping on an already-curled hand (corrections 23–24).

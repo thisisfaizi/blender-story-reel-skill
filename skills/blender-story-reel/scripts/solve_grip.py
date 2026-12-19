@@ -52,12 +52,14 @@ def restore(ps, s):
 
 base = snap(ALLF + T)
 Mw = lambda: r.matrix_world @ W.matrix
-# palm axis: the side the middle fingertip moves to when curled
+# palm axis: the side the first middle-finger bone's tip moves to under a small curl. Only the first joint and only
+# 10 degrees, measured at that bone's own tail, so curls already in the pose cannot wrap the tip past the palm and
+# flip the answer (a 45-degree curl on every joint of an already-curled finger did exactly that).
 if cfg.get('palm_axis', 'auto') == 'auto':
-    mid = FING.get('Middle', list(FING.values())[0])
-    t0 = Mw().inverted() @ (r.matrix_world @ mid[-1].tail)
-    for p in mid: local_rot(p, (1, 0, 0), finger_sign(p) * math.radians(45))
-    upd(); t1 = Mw().inverted() @ (r.matrix_world @ mid[-1].tail); restore(ALLF, base); upd()
+    m0 = FING.get('Middle', list(FING.values())[0])[0]
+    t0 = Mw().inverted() @ (r.matrix_world @ m0.tail)
+    local_rot(m0, (1, 0, 0), finger_sign(m0) * math.radians(10))
+    upd(); t1 = Mw().inverted() @ (r.matrix_world @ m0.tail); restore(ALLF, base); upd()
     PS = 1.0 if (t1.x - t0.x) > 0 else -1.0
 else:
     PS = 1.0 if cfg['palm_axis'].startswith('+') else -1.0

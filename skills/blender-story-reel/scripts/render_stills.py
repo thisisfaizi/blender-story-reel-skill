@@ -27,7 +27,12 @@ for f in frames:
         rig = bpy.data.objects[rig_name]; p = rig.matrix_world @ rig.pose.bones[bone].tail
         v = (shot_cam.matrix_world.to_translation() - p).normalized()
         cc.location = p + v * 0.45; cc.rotation_euler = (p - cc.location).to_track_quat('-Z', 'Y').to_euler()
+        # Markers bound to cameras switch sc.camera back to the shot camera at render time, so unbind them for the
+        # close-up (otherwise the "close-up" silently comes out as the wide shot) and bind them again afterwards.
+        bound = [(m, m.camera) for m in sc.timeline_markers if m.camera]
+        for m, _ in bound: m.camera = None
         sc.camera = cc; bpy.context.view_layer.update()
         sc.render.filepath = f"{out}/f_{f:05d}_{bone.replace('.', '_')}.png"; bpy.ops.render.render(write_still=True)
+        for m, c in bound: m.camera = c
         sc.camera = shot_cam
 print("STILLS_DONE", len(frames))

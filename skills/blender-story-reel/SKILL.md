@@ -68,7 +68,8 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 
 - `scripts/check_overlap.py`: numeric BVH overlap pass driven by a small JSON config.
 - `scripts/solve_grip.py`: grid-search finger curls (and the thumb) so a held prop has zero overlap and the fingertips wrap its far edge.
-- `scripts/render_stills.py`: render chosen frames at review resolution, plus 2× crops around named bones.
+- `scripts/render_stills.py`: render chosen frames at review resolution, plus 50 mm close-ups at named bones. Each close-up must really be close: if it looks like the wide shot, camera-bound markers won.
+- Check the solver's `PALM_AXIS` against where the curled fingertips actually sit before you apply a grip.
 - `scripts/phonemes.py` (plain Python with torch and transformers): audio → timed phonemes (wav2vec2 espeak CTC; no phonemizer needed).
 - `scripts/lipsync_visemes.py` (plain Python): phonemes + loudness + speaker segments → per-frame jaw open and corner round/wide values per character.
 

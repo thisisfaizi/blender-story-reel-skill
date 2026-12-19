@@ -149,3 +149,15 @@ Append new entries at the bottom. Keep them generic.
 ### 22. Reviewer screenshots from an old version
 - **Seen:** the reviewer marked issues while the old MP4 was playing and the fix was still rendering.
 - **Fix:** when you play an old version, say clearly that it is old. Reply with crops from the new frames.
+
+---
+
+## Tooling (found while testing the scripts)
+
+### 23. Close-up came out as the wide shot
+- **Seen:** the hand "close-up" was the wide shot. Timeline markers bound to cameras switch `scene.camera` back to the shot camera at render time.
+- **Fix:** `render_stills.py` unbinds the markers for the close-up and binds them back afterwards. In your own scripts, check every close-up image before trusting it: if it looks like the wide shot, markers are the cause.
+
+### 24. Auto palm side flipped on an already-curled hand
+- **Seen:** the grip solver said the palm faced +X, but the curled fingertips sit at -X. Adding 45° to every joint of an already-curled finger wrapped the tip past the palm and flipped the sign.
+- **Fix:** test the palm side with a small 10° turn of the first finger bone only, measured at that bone's tail. Check `PALM_AXIS` against where the curled fingertips actually are before using a solution.
