@@ -161,3 +161,19 @@ Append new entries at the bottom. Keep them generic.
 ### 24. Auto palm side flipped on an already-curled hand
 - **Seen:** the grip solver said the palm faced +X, but the curled fingertips sit at -X. Adding 45° to every joint of an already-curled finger wrapped the tip past the palm and flipped the sign.
 - **Fix:** test the palm side with a small 10° turn of the first finger bone only, measured at that bone's tail. Check `PALM_AXIS` against where the curled fingertips actually are before using a solution.
+
+---
+
+## Hands and props (second round)
+
+### 25. Arm and hand "move like a motor"
+- **Seen:** "0:16 to 0:18 [old man] hand arms move like motor." In one second the wrist turned about 380° and the forearm about 230°.
+- **Cause:** both gesture poses were built from the rest pose, each with its own palm roll. The forearm ended about 180° apart and the wrist 168°, so the interpolation spun the hand around its own axis. Euler compatibility did not help, because the poses themselves were 180° apart (not a 360° wrap).
+- **Fix:** build the second pose from the first (`'from': 'phone_R'`). Aim the arm with minimal swing and drop the palm re-roll. Twist went from 180° to 0°.
+- **Check:** `scripts/check_twist.py` on every gesture range. Measure twist only (swing-twist about the bone's Y), because elbow bending is fine.
+
+### 26. Phone held in a claw, not a hand
+- **Seen:** "still finger not correct." Seen from behind, the fingers looked straight and spread over the phone.
+- **Cause:** the phone's far edge sat just past the knuckles. The proximal phalanges (4.7 cm) ran straight past it and the curl (0/70/20) hooked in the air, 2–3 cm from the phone. The overlap check passed because nothing touched at all.
+- **Fix:** keep the phone back flush on the palm (2 mm). Solve the curls per finger so each fingertip bone is about 9 mm (one finger radius) from the phone, with zero overlap: index/middle 0/85/85, ring 0/105/55, pinky 20/95/55.
+- **Check:** render a camera looking down the prop's long axis, plus front and back views. Air between the palm and the prop, or fingertips not on the prop, means it is not a grip.

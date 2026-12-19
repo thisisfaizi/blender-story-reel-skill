@@ -25,7 +25,9 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 
 **Hands and grips** (most corrections were here)
 - A hand-back mesh (glove, wrist cuff) in a different colour from the fingers makes fingers read as stumps. Tint it to the finger skin.
-- Never apply one big curl to every phalanx. Real grips are graded: knuckle 0–20°, middle 50–70°, tip 20–40°. Solve the curls against the prop with overlap = 0 (`scripts/solve_grip.py`).
+- Never apply one big curl to every phalanx. Real grips are graded, and per finger. For a phone: knuckle 0–20°, middle 85–105°, tip 55–85°; the pinky needs more knuckle. Solve the curls against the prop with overlap = 0 (`scripts/solve_grip.py`).
+- Zero overlap is not a grip. The prop's back must touch the palm (≤ 2 mm) and every fingertip must touch the prop (tip bone ~ one finger-radius away). Render a view down the prop's long axis: if you see air between palm and prop, or fingers hooked over nothing, it is a claw. Put the prop's far edge at the middle finger joints, not just past the knuckles.
+- "Moves like a motor": a forearm or wrist spinning about its own axis between two gesture keys. Two poses built from rest, each with its own palm roll, can be 180° apart. Build the second pose from the first (minimal swing, no re-roll), and scan every transition with `scripts/check_twist.py`.
 - The thumb must wrap the prop or lie along its side, never fold backwards under the hand. Find each rig's real palm side numerically: curl a finger and see which local axis the tip moves along. It can differ between the left and right hands of the same rig.
 - A phone lies across the palm, with the fingers over its far edge. It is never on the back of the hand, and never between straight fingers.
 - A glass stands upright in the fist: thumb up, glass axis along the thumb-side wrist axis, fingers keyed to close only once it is held.
@@ -68,6 +70,7 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 
 - `scripts/check_overlap.py`: numeric BVH overlap pass driven by a small JSON config.
 - `scripts/solve_grip.py`: grid-search finger curls (and the thumb) so a held prop has zero overlap and the fingertips wrap its far edge.
+- `scripts/check_twist.py`: flags forearm/wrist twist that is too fast or too large between gesture keys (the "motor arm").
 - `scripts/render_stills.py`: render chosen frames at review resolution, plus 50 mm close-ups at named bones. Each close-up must really be close: if it looks like the wide shot, camera-bound markers won.
 - Check the solver's `PALM_AXIS` against where the curled fingertips actually sit before you apply a grip.
 - `scripts/phonemes.py` (plain Python with torch and transformers): audio → timed phonemes (wav2vec2 espeak CTC; no phonemizer needed).
