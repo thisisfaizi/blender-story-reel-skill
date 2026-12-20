@@ -12,7 +12,8 @@ config.json:
   "hand_meshes": ["GEO-einar_glove", "GEO-einar_fingers"],
   "prop": "PROP-phone",
   "prop_thickness": 0.009,
-  "palm_axis": "auto"          # or "+X" / "-X": the wrist-local axis the palm faces
+  "side": "R",                 # optional; read from the wrist name (.R/_R or .L/_L)
+  "palm_axis": "auto"          # or "+X" / "-X". auto = anatomical palm from the knuckles (see check_hand_anatomy.py)
 }
 Starts from the pose at "frame" (so remove any old curl first). Prints the best curls, the thumb angles and the prop
 placement. Apply them in your build script, parent the prop to the wrist, and render close-ups from every shot camera.
@@ -52,17 +53,30 @@ def restore(ps, s):
 
 base = snap(ALLF + T)
 Mw = lambda: r.matrix_world @ W.matrix
-# palm axis: the side the first middle-finger bone's tip moves to under a small curl. Only the first joint and only
-# 10 degrees, measured at that bone's own tail, so curls already in the pose cannot wrap the tip past the palm and
-# flip the answer (a 45-degree curl on every joint of an already-curled finger did exactly that).
+# palm axis from ANATOMY, not from a test curl. A test curl only reports which way +rotation moves the tip, which can be
+# extension (fingers bent backwards) on rigs whose bone rolls differ: that mistake put a phone on the back of a hand.
+# Right hand: palm = (index knuckle - pinky knuckle) x fingers. Left hand: palm = fingers x (index - pinky).
+# FS is then the rotation sign that FLEXES (moves the first middle bone's tail toward that palm normal).
+SIDE = cfg.get('side') or ('L' if cfg['wrist'].rstrip().endswith(('.L', '_L')) else 'R')
+def _knuckle(n): return Mw().inverted() @ (r.matrix_world @ FING[n][0].head)
+_mid = FING.get('Middle', list(FING.values())[0])[0]
+_F = (_knuckle('Middle') - Mw().inverted() @ (r.matrix_world @ W.head)).normalized()
+_R = _knuckle('Index') - _knuckle('Pinky'); _R = (_R - _F * _R.dot(_F)).normalized()
+PALM_LOCAL = (_R.cross(_F) if SIDE == 'R' else _F.cross(_R)).normalized()   # wrist-local anatomical palm normal
 if cfg.get('palm_axis', 'auto') == 'auto':
-    m0 = FING.get('Middle', list(FING.values())[0])[0]
-    t0 = Mw().inverted() @ (r.matrix_world @ m0.tail)
-    local_rot(m0, (1, 0, 0), finger_sign(m0) * math.radians(10))
-    upd(); t1 = Mw().inverted() @ (r.matrix_world @ m0.tail); restore(ALLF, base); upd()
-    PS = 1.0 if (t1.x - t0.x) > 0 else -1.0
+    PS = 1.0 if PALM_LOCAL.x > 0 else -1.0
 else:
     PS = 1.0 if cfg['palm_axis'].startswith('+') else -1.0
+def _flex_sign(pb, toward=None):
+    t0 = Mw().inverted() @ (r.matrix_world @ pb.tail); local_rot(pb, (1, 0, 0), math.radians(10)); upd()
+    t1 = Mw().inverted() @ (r.matrix_world @ pb.tail); restore(ALLF + T, base); upd()
+    d = PALM_LOCAL if toward is None else (toward - t0)
+    return 1.0 if (t1 - t0).dot(d) > 0 else -1.0
+FS = _flex_sign(_mid)
+# the thumb flexes ACROSS the palm, toward the middle knuckle, not along the palm normal
+TS = _flex_sign(T[-1], _knuckle('Middle')) if len(T) > 1 else FS
+print("ANATOMY palm_local", tuple(round(v, 2) for v in PALM_LOCAL), "thumb side local", tuple(round(v, 2) for v in _R),
+      "flex sign", FS, "thumb flex sign", TS)
 print("PALM_AXIS", '+X' if PS > 0 else '-X')
 
 
@@ -89,10 +103,10 @@ def palm_local(v):
 def set_pose(c, th=(0, 0, 0, 0)):
     restore(ALLF + T, base)
     for bs in FING.values():
-        for p, a in zip(bs, c): local_rot(p, (1, 0, 0), finger_sign(p) * math.radians(a))
+        for p, a in zip(bs, c): local_rot(p, (1, 0, 0), FS * math.radians(a))
     ax, az, ay, tc = th
     local_rot(T[0], (1, 0, 0), math.radians(ax)); local_rot(T[0], (0, 0, 1), math.radians(az)); local_rot(T[0], (0, 1, 0), math.radians(ay))
-    for p in T[1:]: local_rot(p, (1, 0, 0), finger_sign(p) * math.radians(tc))
+    for p in T[1:]: local_rot(p, (1, 0, 0), TS * math.radians(tc))
 
 
 res = []

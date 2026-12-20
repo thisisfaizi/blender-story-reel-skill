@@ -17,16 +17,23 @@ nt.links.new(mx.outputs[2], bs.inputs['Base Color'])
 for s in bpy.data.objects['<hand-back mesh>'].material_slots: s.material = gm
 ```
 
-## 2. Find the real palm side and curl axis numerically
+## 2. Find the real palm side and curl axis from anatomy
 
 Do not assume an axis. Rigs differ, and the left and right hands of one rig can differ (for example, a mirrored arm chain).
 
+Do **not** find the palm with a test curl. Rotating a finger by +angle only shows which way that sign moves the tip. If the sign is wrong, the tip moves toward the back of the hand and you "learn" that the back is the palm. Everything after that is inverted: the prop goes on the back of the hand, the grip curls bend the fingers backwards into a fist-like shape, and the thumb points the wrong way.
+
+Use the knuckles, which do not depend on any curl:
+
 ```python
-# move the middle fingertip by a test curl; the axis it moves along (in wrist space) is the palm normal
-tip0 = wrist_inv @ (rig.matrix_world @ mid3.tail)
-for pb in (mid1, mid2, mid3): local_rot(pb, (1, 0, 0), sign * radians(45))
-tip1 = wrist_inv @ (rig.matrix_world @ mid3.tail)   # e.g. x went 0.04 -> -0.09: the palm faces -X
+F = (middle1.head - wrist.head).normalized()                    # finger direction
+R = index1.head - pinky1.head; R = (R - F * R.dot(F)).normalized()  # thumb (radial) side
+palm = R.cross(F) if side == 'R' else F.cross(R)                # anatomical palm normal
+palm_local = wrist_matrix.inverted().to_3x3() @ palm            # e.g. (+0.98, 0.08, -0.2): palm = +X
+# flex sign: the rotation sign that moves middle1.tail TOWARD palm
 ```
+
+Confirm once by rendering the straightened hand from wrist +X and -X: the palm view shows the thenar pad and the thumb on the side you expect for that hand. Then run `scripts/check_hand_anatomy.py` on every holding pose (flags: prop on the back of the hand, negative flex, thumb below the pinky).
 
 Also check which chain drives the deform bones: look at the constraints on `ORG-`/`DEF-` (for example `COPY_TRANSFORMS` from `FK-…`). Posing a chain that drives nothing changes nothing.
 

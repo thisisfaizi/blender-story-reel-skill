@@ -24,7 +24,7 @@ Free CC-BY characters from studio.blender.org. Attribution is legally required. 
 
 - **Robotic left arm:** to make him fully human, mirror the right arm and its bones (a new `HUM-…L` chain), patch the jacket shoulder, and delete every robot part.
 - **Fingers:** the FK chain drives the deform bones (`ORG-` copies `FK-`). On the mirrored left arm the `HUM-` chain is the live one.
-- **Right wrist `FK-Wrist.R`:** the fingers curl toward local **-X**, so the palm faces -X. On the mirrored left (`HUM-Wrist.L`) the palm faces +X. Local Z points to the thumb; Y runs along the fingers.
+- **Wrist axes (measured from the knuckles and checked by rendering the open hand from both sides):** right `FK-Wrist.R`: the palm faces local **+X**; on the mirrored left `HUM-Wrist.L` the palm faces **-X**. On both, the thumb side is local **-Z** and Y runs along the fingers. A **positive** local-X rotation flexes every finger bone (both hands), although `finger_sign()`-style heuristics return -1 here. An earlier version of this note had all three backwards, which put the phone on the back of his hand with the fingers bent backwards and the thumb pointing down.
 - **Hands:** the hand-back is a separate `GEO-einar_glove(.L)` mesh. With the finger material it renders pale beige next to dark fingers and reads as stumps. Tint it (see hands-and-grips.md).
 - **Bald look:** hide `GEO-einar_hair` **and** `GEO-einar_hair.messy`, and hide the `*.proxy` groom meshes. Keep the beard, eyebrows and lashes.
 - **Other gotchas:**

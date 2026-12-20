@@ -28,7 +28,8 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 - Never apply one big curl to every phalanx. Real grips are graded, and per finger. For a phone: knuckle 0–20°, middle 85–105°, tip 55–85°; the pinky needs more knuckle. Solve the curls against the prop with overlap = 0 (`scripts/solve_grip.py`).
 - Zero overlap is not a grip. The prop's back must touch the palm (≤ 2 mm) and every fingertip must touch the prop (tip bone ~ one finger-radius away). Render a view down the prop's long axis: if you see air between palm and prop, or fingers hooked over nothing, it is a claw. Put the prop's far edge at the middle finger joints, not just past the knuckles.
 - "Moves like a motor": a forearm or wrist spinning about its own axis between two gesture keys. Two poses built from rest, each with its own palm roll, can be 180° apart. Build the second pose from the first (minimal swing, no re-roll), and scan every transition with `scripts/check_twist.py`.
-- The thumb must wrap the prop or lie along its side, never fold backwards under the hand. Find each rig's real palm side numerically: curl a finger and see which local axis the tip moves along. It can differ between the left and right hands of the same rig.
+- The thumb must wrap the prop or lie along its side, never fold backwards under the hand.
+- Find the palm from ANATOMY, never from a test curl: right palm = (index knuckle - pinky knuckle) x finger direction, left = finger x (index - pinky). A test curl only tells you which way +rotation moves the tip, and that can be extension. Then run `scripts/check_hand_anatomy.py` on every holding pose: prop on the palm side, fingers flexed forwards, thumb where you meant it (up for a glass). Pose palm rolls with that axis, not with a generic "Z = thumb" rule. It can differ between the left and right hands of the same rig.
 - A phone lies across the palm, with the fingers over its far edge. It is never on the back of the hand, and never between straight fingers.
 - A glass stands upright in the fist: thumb up, glass axis along the thumb-side wrist axis, fingers keyed to close only once it is held.
 - Gesture poses for the free hand must not reset the arm that holds the prop. Build gesture poses as "holding pose + other arm".
@@ -69,6 +70,7 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 ## Scripts (run with `blender -b file.blend -P script.py -- args`)
 
 - `scripts/check_overlap.py`: numeric BVH overlap pass driven by a small JSON config.
+- `scripts/check_hand_anatomy.py`: flags a prop on the back of the hand, fingers bent backwards, or a thumb below the pinky.
 - `scripts/solve_grip.py`: grid-search finger curls (and the thumb) so a held prop has zero overlap and the fingertips wrap its far edge.
 - `scripts/check_twist.py`: flags forearm/wrist twist that is too fast or too large between gesture keys (the "motor arm").
 - `scripts/render_stills.py`: render chosen frames at review resolution, plus 50 mm close-ups at named bones. Each close-up must really be close: if it looks like the wide shot, camera-bound markers won.

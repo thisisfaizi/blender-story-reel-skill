@@ -183,3 +183,9 @@ Append new entries at the bottom. Keep them generic.
 - **Cause:** the resumable render script skips frames whose PNGs already exist in its per-shot cache. Deleting only the final JPGs made it copy the old PNGs again.
 - **Fix:** after any scene change, move aside the cached PNGs of every changed shot, not only the final plates.
 - **Check:** a re-render that finishes much faster than seconds-per-frame × frames did nothing. Compare one changed frame against the review still before building the video.
+
+### 28. Thumb "on the bottom", over and over: the whole hand was inside out
+- **Seen:** "0:44 to 0:48 [old man's] thumbs are not correct; 0:30-0:32 the thumb is on the bottom of the hand but his arm is right ... I corrected you 100s of times." Earlier rounds had already fixed the finger curls and the motor spin, and the reviewer still saw wrong hands.
+- **Cause:** the palm side had been taken from a test curl, which only shows the direction of +rotation. On this rig +rotation was flexion, but the helper's sign was -1, so the "palm" found was the back of the hand. The phone sat on the back of the hand, every grip curl bent the fingers backwards (a fist-like shape that passes a quick look), the palm roll used the wrong axis, and both thumbs pointed down. Measured: pinky knuckle above index above thumb (z 1.149 / 1.097 / 1.075); fingertip flex -0.026 m.
+- **Fix:** derive the palm from the knuckles (right: (index - pinky) x fingers; left: fingers x (index - pinky)), take the flex sign as the one that moves the finger toward that palm, roll the wrists with that axis, put the props on that side, re-solve the grips and thumbs (thumb over the near edge onto the screen; around the glass near the rim).
+- **Check:** `scripts/check_hand_anatomy.py` reported 14 flags on the old scene and 0 on the fixed one. Look at the actual hand from the shot camera: nails and knuckle wrinkles belong on the back of the fingers.
