@@ -189,3 +189,13 @@ Append new entries at the bottom. Keep them generic.
 - **Cause:** the palm side had been taken from a test curl, which only shows the direction of +rotation. On this rig +rotation was flexion, but the helper's sign was -1, so the "palm" found was the back of the hand. The phone sat on the back of the hand, every grip curl bent the fingers backwards (a fist-like shape that passes a quick look), the palm roll used the wrong axis, and both thumbs pointed down. Measured: pinky knuckle above index above thumb (z 1.149 / 1.097 / 1.075); fingertip flex -0.026 m.
 - **Fix:** derive the palm from the knuckles (right: (index - pinky) x fingers; left: fingers x (index - pinky)), take the flex sign as the one that moves the finger toward that palm, roll the wrists with that axis, put the props on that side, re-solve the grips and thumbs (thumb over the near edge onto the screen; around the glass near the rim).
 - **Check:** `scripts/check_hand_anatomy.py` reported 14 flags on the old scene and 0 on the fixed one. Look at the actual hand from the shot camera: nails and knuckle wrinkles belong on the back of the fingers.
+
+---
+
+## Audience data (after posting)
+
+### 29. Good reach, but almost nobody saw the offer
+- **Seen:** a 53 s dialogue reel got about 3x the account's usual reach, almost all from non-followers. Average watch time was 14 s, and the WhatsApp number only appeared on the end card at 49 s. Shares and saves were 0.
+- **Cause:** the story held people for the problem set-up, but the product name came at 10 s, the product on screen at 17 s and the call to action at 49 s, long after most viewers had left.
+- **Fix:** a 30 s cut built from the same rendered frames, with no new render. Keep the hook line, the product line, the two lines that show the product working and the closing call-to-action shot, and drop the set-up chatter. Cut only at dialogue pauses (find them with silence detection on the voice stem, -38 dB, 80 ms) and at shot boundaries, so picture and voice stay in sync. Cut the final mix at the same frame numbers with 25–30 ms fades. Add an optional small contact strip in the lower third (above the platform caption zone, about 470 px from the bottom on 1080x1920, clear of the right-hand button column) that hides when the end card starts.
+- **Check:** transcribe the cut (whisper.cpp large-v3-turbo handles Urdu) and confirm every line is complete. Frame count of the cut = the sum of the kept pieces; audio duration must match it exactly.

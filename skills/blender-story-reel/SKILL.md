@@ -58,6 +58,7 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 **Delivery**
 - No credits or tool names on screen unless asked. Put CC-BY attribution in the post caption, e.g. "Characters: Snow, Vincent, Einar © Blender Foundation | studio.blender.org (CC-BY)".
 - No text in scenes except the end card.
+- Plan the reel for a 14 s attention span: problem in the first 3 s, product name and screen by 10–12 s, total 25–30 s. A 50 s+ story puts the call to action where few viewers reach it. If a long cut is already rendered, re-edit it from the same frames at dialogue pauses (correction 29). A small contact strip through the reel is fine when the owner asks for it.
 - Back up the previous MP4 before overwriting it. Report what changed and what is still rendering.
 
 ## References

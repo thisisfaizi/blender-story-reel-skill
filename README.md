@@ -32,6 +32,7 @@ The skill is written for the rust-blender-mcp / headless `blender -b` workflow, 
 - 1.0.1: tested solve_grip.py and render_stills.py on a real scene. Fixed the close-up camera being overridden by camera-bound markers, and the auto palm side flipping on an already-curled hand (corrections 23–24).
 - 1.1.0: corrections 25–27 (motor-spinning arm, claw grip). New `scripts/check_twist.py`; grip rules now require palm and fingertip contact.
 - 1.2.0: correction 28 (hand inside out: prop on the back of the hand, fingers bent backwards, thumb down). Palm side now comes from the knuckles, not a test curl; `solve_grip.py` uses it and the measured flex sign. New `scripts/check_hand_anatomy.py`. Fixed the Einar wrist-axis note.
+- 1.3.0: correction 29 from audience data (14 s average watch time, call to action at 49 s). Story length and call-to-action timing rule; recipe for a 30 s re-cut from rendered frames at dialogue pauses.
 
 ## Credits
 
