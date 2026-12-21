@@ -52,6 +52,8 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 **Staging**
 - Chairs face the table: check each prop's facing against the character's facing numerically (one set was 40° off).
 - Legs, knees and hands vs table legs, edges and armrests: the overlap pass finds these. Fix by moving or scaling furniture, not by bending the body.
+- Measure reach before writing any contact into the script. A seated character's wrist reaches about upper arm + forearm from the shoulder (about 0.5 m on these rigs). Characters on chairs and a bench around a small table could not touch it at all. Turn "slams it on the table" into "throws it on the table", and "sweeps the slips off" into a dismissive wave, before posing. Pose contacts with a two-bone reach (aim upper arm and forearm at a target with an elbow pole), not by guessing directions.
+- Check every character's hands with `scripts/check_hand_anatomy.py` before the first pose, not only the one that was corrected. The palm axis differs per rig (Snow: right -X, left +X; Vincent: +Z on both; Einar: right +X, left -X), so roll hands with the measured axis.
 - Mixing art styles in one cast (realistic next to Pixar-like) reads as two films. Pick characters in one style. If a character has a non-human part (a robot arm), mirror the human arm instead.
 - Skin tones for South Asian characters: warm brown. Re-check all characters together after changing one.
 
@@ -67,6 +69,9 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 - `references/hands-and-grips.md`: how to find palm axes, solve a grip, and pose the thumb; per-rig notes.
 - `references/lip-sync.md`: the phoneme → viseme pipeline, the viseme table, and rig mouth controls.
 - `references/blender-studio-characters.md`: practical notes on the CC-BY Blender Studio characters Snow, Vincent and Einar (bones, meshes, gotchas).
+
+## Headless Blender that hangs at start
+If `blender -b` prints nothing and sits at 0% CPU in state U, run `sample <pid>` at once. One cause: Blender lists mounted volumes at start, and a stuck network mount blocks that call forever (`fsmenu_read_system` → `getattrlist`). Even `--factory-startup` hangs; `--version` does not. Get the mount fixed or unmounted (ask the owner first), then rerun.
 
 ## Scripts (run with `blender -b file.blend -P script.py -- args`)
 
