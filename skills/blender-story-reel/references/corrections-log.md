@@ -190,6 +190,32 @@ Append new entries at the bottom. Keep them generic.
 - **Fix:** derive the palm from the knuckles (right: (index - pinky) x fingers; left: fingers x (index - pinky)), take the flex sign as the one that moves the finger toward that palm, roll the wrists with that axis, put the props on that side, re-solve the grips and thumbs (thumb over the near edge onto the screen; around the glass near the rim).
 - **Check:** `scripts/check_hand_anatomy.py` reported 14 flags on the old scene and 0 on the fixed one. Look at the actual hand from the shot camera: nails and knuckle wrinkles belong on the back of the fingers.
 
+### 30. Review stills with whole characters missing
+- **Seen:** in a set of review stills rendered in one Blender process, five of nine shots had empty seats and a held glass floating in the air.
+- **Cause:** the still renderer hid the characters each shot did not need by excluding their collections, then re-included them for the next shot. Re-including an excluded collection in the same session did not bring the characters back.
+- **Fix:** render one Blender process per shot (or per group of frames from one shot), as the final render script already did.
+- **Check:** every still shows every character its shot lists. An empty seat in a review still is a renderer bug before it is a staging bug.
+
+### 31. Hiding a held prop left its children floating
+- **Seen:** after a stack of slips left the hand, its top slip and rubber band stayed in the air where the hand had been.
+- **Cause:** visibility was keyed on the parent object only. Children keep their own hide flags.
+- **Fix:** key visibility on the object and all its `children_recursive`.
+
+### 32. Phone with the screen facing the palm
+- **Seen:** in the phone insert shot the screen pointed into the hand, the hand was nearly flat and the phone floated about 3 cm off it.
+- **Cause:** the attach helper set the prop's local +Z to the palm normal, and the screen plane was on the prop's +Z face. The offset was taken from the wrist bone, not from the palm surface.
+- **Fix:** ray-cast from above the wrist down the palm axis to find the real palm surface (about 1.2 cm above the bone line on this rig). Lay the phone back-down on the palm with the screen facing away, top toward the fingertips, and keep the fingers straight enough that no tip rises through it. A palm-up "showing" hold reads better on camera than a curled grip for an insert shot.
+- **Check:** render the insert from the shot camera and from the side. Look for the screen, a hand under it and no air between them.
+
+### 33. Close-up of a speaker who turns away
+- **Seen:** in a close-up, the speaker's head turned toward the listener (look-at with a yaw clamp), so the camera saw the side and back of his head, and his raised hand crossed his face.
+- **Fix:** for a line said to camera, aim his look at the shot camera for that line. Hold a prop beside the face on the camera side, not in front of it. Set the close-up camera explicitly from the head position, facing direction and side vector.
+- **Also:** a gesture for one shot must use the hand nearer that shot's camera. On an over-the-shoulder reverse, the far hand gesturing toward the other character is hidden behind the body.
+
+### 34. Hero prop the viewer must read
+- **Seen:** a slip with a handwritten number, the joke of the scene, rendered as a blur of grey lines.
+- **Fix:** scale the prop up (10 x 14.6 cm instead of 7.5 x 11), make the one mark that matters big and dark, and stop the lens down (f/4.5) so the prop and the face are both sharp.
+
 ---
 
 ## Audience data (after posting)
