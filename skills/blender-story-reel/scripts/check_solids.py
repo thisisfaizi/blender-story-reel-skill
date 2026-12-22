@@ -28,7 +28,9 @@ config.json:
   "depth": 0.02
 }
 Prints FLAG lines grouped into frame ranges, then "SOLIDS_DONE flags N". Make it FAIL on the frame a reviewer
-reported before trusting it to pass a fix.
+reported before trusting it to pass a fix. A flag may be allowed only after you project its vertices onto the
+rendered still and see nothing pass through (typical: a sleeve pressed against the side of a vest when the arm rests
+on the body). Never allow one from the numbers alone.
 """
 import bpy, sys, json, re, bmesh
 from mathutils.bvhtree import BVHTree

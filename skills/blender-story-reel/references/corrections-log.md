@@ -244,6 +244,11 @@ Append new entries at the bottom. Keep them generic.
 - **Seen:** the phone screen showed a right-to-left UI; the reviewer wanted the English app.
 - **Fix:** use real English app screenshots for every screen texture. Remove transient overlays (snackbars, "undo" toasts) and the status bar, and fill the gaps with the background colour, keeping the screen aspect. Ask once which UI language the market sees; do not guess from the dialogue language.
 
+### 41. Fixing one thing broke three others (found only by re-reviewing every shot)
+- **Seen:** after the contact fixes: (a) the phone insert went fully soft, because its camera focused at a fixed distance that matched the OLD phone position; (b) a glass raised 2 cm to be readable put the thumb over its rim, cutting the thick glove although the finger-capsule solve said it was clear; (c) the "English" phone screen still carried one Urdu word on a button label; (d) a "narrow the eyes" acting key (55 % closed) made the eyes vanish behind the glasses again.
+- **Fix:** (a) focus a close-up on the prop object itself (`dof.focus_object`), never on a number; (b) after the capsule solve, open each finger at mesh level until the prop cuts no skin (`open_until_clear`), thumb first; (c) read every label on a screen texture at full size, not just the headline; (d) cap squints at about 25 % for a character with glasses.
+- **Rule:** after any fix, re-render review stills of EVERY shot, not only the one fixed, and re-run the solid check at step 1.
+
 ---
 
 ## Audience data (after posting)

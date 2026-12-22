@@ -2,7 +2,7 @@
 name: blender-story-reel
 description: "Make a short story reel or film in Blender with rigged cartoon characters (dialogue, lip sync, props in hands, furniture, several shots) and get it past a picky human reviewer the first time. Use when building or reviewing character shots, posing hands that hold a phone/glass/cup, fixing fingers or thumbs that look wrong, adding lip sync from a voice track, dressing characters (vests, kameez, shalwar, hair, beard), seating characters on chairs and benches, or before starting any long render. Built from a real list of corrections a client made; read references/corrections-log.md before the first review."
 metadata:
-  version: 1.5.0
+  version: 1.5.1
 ---
 
 # Blender story reel
@@ -37,13 +37,14 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 - A gesture that reaches the own head (slap, scratch, salute) needs an intermediate "hand up and out" key and a ray-cast target on the skin; check the frames BETWEEN the keys.
 
 **Props**
+- Close-ups of a held prop focus on the prop object (`dof.focus_object`), not a fixed distance: when the prop moves, a fixed focus goes soft.
 - Every screen or sign uses the language the audience reads (ask once); English app screenshots for an English market, with toasts and status bar removed.
 - Glass must look like glass: very low alpha (~0.06), low specular, blended, with visible tea inside. An opaque white glass reads as a mouse.
 - Check that no later line in the script overrides a material setting you just changed (search for the material name).
 - `hide_render` keyframes override manual hides. In probes, hide with scale or mute the F-curve.
 
 **Faces, hair, lip sync**
-- Glasses: the eyes must read through the lenses at phone size. Rim top bar below the brows, temples over the ear roots, lids open enough. Zoom 100 % on the eyes.
+- Glasses: the eyes must read through the lenses at phone size. Rim top bar below the brows, temples over the ear roots, lids open enough. Zoom 100 % on the eyes. Squint keys at most ~25 % behind glasses.
 - Lip sync must be phoneme-driven: lips close on m/b/p, round on o/u, wide on i/e. Amplitude-only jaw never closes and the reviewer notices (`scripts/phonemes.py` + `scripts/lipsync_visemes.py`).
 - After making a character bald, hunt down every hair object (main groom, the "messy" variant, proxies, peach fuzz). One tuft at the temple gets caught.
 - A beard that does not read as a beard at phone size: remove it rather than ship it.

@@ -37,6 +37,7 @@ The skill is written for the rust-blender-mcp / headless `blender -b` workflow, 
 - 1.4.0: corrections 30–34 from a second episode: review stills losing characters, children of a hidden prop left floating, phone screen facing the palm, a close-up speaker turning away, an unreadable hero prop. Run phonemes.py offline so it exits.
 - 1.4.1: correction 35: stop renders from an old voice/timing build and clear all cached frames before rendering the new one.
 - 1.5.0: corrections 36–40 ("you have no solid things"): new `scripts/check_solids.py` (no contact exemption, every frame, arm through body, glasses vs brows/head) and `scripts/contact_grip.py` (fingers curl until they touch; seat the prop on the palm first). Slap/scratch gestures need a ray-cast target and an in-between key; glasses must show the eyes; screens in the audience's language.
+- 1.5.1: correction 41: a fix can break other shots (prop focus at a fixed distance, thumb on a raised glass, a stray Urdu label, a squint behind glasses). `open_until_clear` mesh pass in `contact_grip.py`; allow a solid-check flag only after projecting it onto the still.
 
 ## Credits
 

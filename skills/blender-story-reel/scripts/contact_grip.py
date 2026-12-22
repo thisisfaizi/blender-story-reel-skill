@@ -8,7 +8,11 @@
   lift_clear(props, skins, direction, skip=('Thumb',))  move a held prop along the palm normal until it no longer
       intersects the hand mesh (rests ON the palm). Pass skip for the parts that will close on top of it.
 
-Order that works: place the prop -> straighten the fingers -> lift_clear -> solve each finger -> key the result.
+  open_until_clear(rig, chain, flex, props, skins)  final mesh-level pass: open a finger (thumb first) in 2 deg steps
+      until no prop triangle cuts the skin. Needed where a glove or sleeve is thicker than the finger capsule.
+
+Order that works: place the prop -> straighten the fingers -> lift_clear -> solve each finger -> open_until_clear
+-> key the result.
 Unhide keyed-hidden props while solving: Blender does not evaluate a hidden object, so its matrix is stale.
 For a prop parented to a bone, re-place it by recomputing its world matrix from the bone (set parent None, set
 matrix_world, re-parent with the world matrix kept) rather than multiplying an existing matrix_world.
@@ -107,3 +111,16 @@ def lift_clear(props, skins, direction, step=0.0015, max_steps=24, skip=()):
     for o, h in hid: o.hide_viewport = h
     bpy.context.view_layer.update()
     return moved, hit
+
+def open_until_clear(rig, chain, flex, props, skins, step=math.radians(2.0), max_steps=20, upd=None, skip=()):
+    """final mesh-level pass: the capsule solve can pass while a thick glove or sleeve still cuts the prop.
+    Open `chain` in small steps until no triangle of the props intersects the skin meshes. Returns degrees opened."""
+    upd = upd or (lambda: bpy.context.view_layer.update())
+    pbs = [rig.pose.bones[b] for b in chain]; k = 0
+    for k in range(max_steps + 1):
+        upd(); dg = bpy.context.evaluated_depsgraph_get()
+        st = [_bvh(s, dg, skip) for s in skins]
+        if not sum(len(_bvh(p, dg).overlap(t)) for p in props for t in st): break
+        if k == max_steps: break
+        for pb in pbs: flex(pb, -step)
+    return math.degrees(step) * k
