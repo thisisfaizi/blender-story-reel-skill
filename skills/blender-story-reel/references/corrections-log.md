@@ -216,6 +216,10 @@ Append new entries at the bottom. Keep them generic.
 - **Seen:** a slip with a handwritten number, the joke of the scene, rendered as a blur of grey lines.
 - **Fix:** scale the prop up (10 x 14.6 cm instead of 7.5 x 11), make the one mark that matters big and dark, and stop the lens down (f/4.5) so the prop and the face are both sharp.
 
+### 35. New voice track, old render still running
+- **Seen:** after the voice was replaced, a background render started on the old timing was still alive, stuck on its first shot with the old scene loaded. It would have written frames that no longer match the new audio.
+- **Fix:** when the voice or timing changes, stop every render still running from the old build, then delete all cached frames (the per-shot PNGs and the final plates), and only then rebuild and render. Check with the process list, not only the task list: a render whose parent shell was stopped can leave its Blender child running.
+
 ---
 
 ## Audience data (after posting)

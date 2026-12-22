@@ -16,7 +16,7 @@ A reviewer watches the reel at phone size and catches what you passed in review:
 3. **Ask the viewer test, not the "does it touch" test.** For each crop ask: *would a viewer instantly recognise the object and the grip?* Also: *does this hand look like the other characters' hands?* If one character differs in colour or shape, that is the bug.
 4. **Run the numeric overlap pass** (`scripts/check_overlap.py`): held props vs the owner's body, hands and legs vs furniture, every ~6 frames. Stills miss whole pose segments; this doesn't.
 5. **Fix, then re-render the same stills and re-check.** Keep looping until a full pass finds nothing. Never say "all fine" while the overlap pass still flags something real.
-6. **Long render last.** Render only the shots a fix touches: project the changed parts into each shot camera to find them. Delete stale frames first if the renderer skips existing files.
+6. **Long render last.** Render only the shots a fix touches: project the changed parts into each shot camera to find them. Delete stale frames first if the renderer skips existing files. If the voice or timing changed, first stop any render still running from the old build (check the process list for leftover Blender processes).
 7. **After the render, check again.** If you re-rendered after a fix, first confirm the changed shots really rendered: a resumable script skips cached frames, so clear the cached PNGs of changed shots and compare one frame against its review still. Zoom the final frames at the same spots before handing over.
 
 When the reviewer sends a screenshot, first check whether it comes from an **old** version. Then fix the cause in the build script, not in the render.

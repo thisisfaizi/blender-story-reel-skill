@@ -35,6 +35,7 @@ The skill is written for the rust-blender-mcp / headless `blender -b` workflow, 
 - 1.3.0: correction 29 from audience data (14 s average watch time, call to action at 49 s). Story length and call-to-action timing rule; recipe for a 30 s re-cut from rendered frames at dialogue pauses.
 - 1.3.1: measure reach before staging contacts (seated characters could not touch the table); check every rig's palm axis, not only the corrected one; a stuck network mount hangs headless Blender at start.
 - 1.4.0: corrections 30–34 from a second episode: review stills losing characters, children of a hidden prop left floating, phone screen facing the palm, a close-up speaker turning away, an unreadable hero prop. Run phonemes.py offline so it exits.
+- 1.4.1: correction 35: stop renders from an old voice/timing build and clear all cached frames before rendering the new one.
 
 ## Credits
 
