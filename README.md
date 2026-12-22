@@ -36,6 +36,7 @@ The skill is written for the rust-blender-mcp / headless `blender -b` workflow, 
 - 1.3.1: measure reach before staging contacts (seated characters could not touch the table); check every rig's palm axis, not only the corrected one; a stuck network mount hangs headless Blender at start.
 - 1.4.0: corrections 30–34 from a second episode: review stills losing characters, children of a hidden prop left floating, phone screen facing the palm, a close-up speaker turning away, an unreadable hero prop. Run phonemes.py offline so it exits.
 - 1.4.1: correction 35: stop renders from an old voice/timing build and clear all cached frames before rendering the new one.
+- 1.5.0: corrections 36–40 ("you have no solid things"): new `scripts/check_solids.py` (no contact exemption, every frame, arm through body, glasses vs brows/head) and `scripts/contact_grip.py` (fingers curl until they touch; seat the prop on the palm first). Slap/scratch gestures need a ray-cast target and an in-between key; glasses must show the eyes; screens in the audience's language.
 
 ## Credits
 

@@ -2,7 +2,7 @@
 name: blender-story-reel
 description: "Make a short story reel or film in Blender with rigged cartoon characters (dialogue, lip sync, props in hands, furniture, several shots) and get it past a picky human reviewer the first time. Use when building or reviewing character shots, posing hands that hold a phone/glass/cup, fixing fingers or thumbs that look wrong, adding lip sync from a voice track, dressing characters (vests, kameez, shalwar, hair, beard), seating characters on chairs and benches, or before starting any long render. Built from a real list of corrections a client made; read references/corrections-log.md before the first review."
 metadata:
-  version: 1.0.0
+  version: 1.5.0
 ---
 
 # Blender story reel
@@ -14,7 +14,7 @@ A reviewer watches the reel at phone size and catches what you passed in review:
 1. **Render review stills before any long render.** For every shot: start, middle, end, and every pose change (gesture keys, prop pick-ups). Render at ≥50 % resolution with the real shot camera (`scripts/render_stills.py`).
 2. **Crop-zoom every risky region.** Do not judge from a contact sheet. Zoom on faces, both hands, every held prop, every place a body touches furniture, and the hairline. Zoom crops at 2–3× are where the reviewer's eye goes.
 3. **Ask the viewer test, not the "does it touch" test.** For each crop ask: *would a viewer instantly recognise the object and the grip?* Also: *does this hand look like the other characters' hands?* If one character differs in colour or shape, that is the bug.
-4. **Run the numeric overlap pass** (`scripts/check_overlap.py`): held props vs the owner's body, hands and legs vs furniture, every ~6 frames. Stills miss whole pose segments; this doesn't.
+4. **Run the solid-body pass** (`scripts/check_solids.py`) on EVERY frame (step 1): held props vs the holder's skin with no wrist exemption, fingers inside box props, arms through the own body (also mid-transition), glasses vs brows and head. Then `scripts/check_overlap.py` for hands and legs vs furniture. Make the check fail on the reported frame before trusting it to pass a fix: a check that passes visible penetration is broken.
 5. **Fix, then re-render the same stills and re-check.** Keep looping until a full pass finds nothing. Never say "all fine" while the overlap pass still flags something real.
 6. **Long render last.** Render only the shots a fix touches: project the changed parts into each shot camera to find them. Delete stale frames first if the renderer skips existing files. If the voice or timing changed, first stop any render still running from the old build (check the process list for leftover Blender processes).
 7. **After the render, check again.** If you re-rendered after a fix, first confirm the changed shots really rendered: a resumable script skips cached frames, so clear the cached PNGs of changed shots and compare one frame against its review still. Zoom the final frames at the same spots before handing over.
@@ -33,13 +33,17 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 - A phone lies across the palm, with the fingers over its far edge. It is never on the back of the hand, and never between straight fingers.
 - A glass stands upright in the fist: thumb up, glass axis along the thumb-side wrist axis, fingers keyed to close only once it is held.
 - Gesture poses for the free hand must not reset the arm that holds the prop. Build gesture poses as "holding pose + other arm".
+- Solve every grip by contact (`scripts/contact_grip.py`): seat the prop on the palm first (lift it along the palm normal until it touches no skin), then curl each finger until it touches, never into it. Cap the thumb. Unhide keyed-hidden props while solving (stale matrices).
+- A gesture that reaches the own head (slap, scratch, salute) needs an intermediate "hand up and out" key and a ray-cast target on the skin; check the frames BETWEEN the keys.
 
 **Props**
+- Every screen or sign uses the language the audience reads (ask once); English app screenshots for an English market, with toasts and status bar removed.
 - Glass must look like glass: very low alpha (~0.06), low specular, blended, with visible tea inside. An opaque white glass reads as a mouse.
 - Check that no later line in the script overrides a material setting you just changed (search for the material name).
 - `hide_render` keyframes override manual hides. In probes, hide with scale or mute the F-curve.
 
 **Faces, hair, lip sync**
+- Glasses: the eyes must read through the lenses at phone size. Rim top bar below the brows, temples over the ear roots, lids open enough. Zoom 100 % on the eyes.
 - Lip sync must be phoneme-driven: lips close on m/b/p, round on o/u, wide on i/e. Amplitude-only jaw never closes and the reviewer notices (`scripts/phonemes.py` + `scripts/lipsync_visemes.py`).
 - After making a character bald, hunt down every hair object (main groom, the "messy" variant, proxies, peach fuzz). One tuft at the temple gets caught.
 - A beard that does not read as a beard at phone size: remove it rather than ship it.
@@ -78,7 +82,9 @@ If `blender -b` prints nothing and sits at 0% CPU in state U, run `sample <pid>`
 
 ## Scripts (run with `blender -b file.blend -P script.py -- args`)
 
-- `scripts/check_overlap.py`: numeric BVH overlap pass driven by a small JSON config.
+- `scripts/check_solids.py`: nothing passes through anything, every frame: props vs holder, fingers in boxes, arm through body, glasses vs brows/head.
+- `scripts/contact_grip.py`: importable contact grip solver (finger capsules vs box/cylinder props) and `lift_clear` to seat a prop on the palm.
+- `scripts/check_overlap.py`: numeric BVH overlap pass driven by a small JSON config (furniture).
 - `scripts/check_hand_anatomy.py`: flags a prop on the back of the hand, fingers bent backwards, or a thumb below the pinky.
 - `scripts/solve_grip.py`: grid-search finger curls (and the thumb) so a held prop has zero overlap and the fingertips wrap its far edge.
 - `scripts/check_twist.py`: flags forearm/wrist twist that is too fast or too large between gesture keys (the "motor arm").

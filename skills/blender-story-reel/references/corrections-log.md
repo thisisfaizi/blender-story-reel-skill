@@ -220,6 +220,30 @@ Append new entries at the bottom. Keep them generic.
 - **Seen:** after the voice was replaced, a background render started on the old timing was still alive, stuck on its first shot with the old scene loaded. It would have written frames that no longer match the new audio.
 - **Fix:** when the voice or timing changes, stop every render still running from the old build, then delete all cached frames (the per-shot PNGs and the final plates), and only then rebuild and render. Check with the process list, not only the task list: a render whose parent shell was stopped can leave its Blender child running.
 
+### 36. "You have no solid things": a slip through the fingers, a phone through the fingers
+- **Seen:** the reviewer froze four frames: a paper slip passing through the hand, fingers passing through a phone, glasses cutting through eyebrow hair, and an arm passing through the owner's body. All four had passed the old overlap pass.
+- **Cause:** the old pass skipped everything within 16 cm of the wrist, as "normal grip contact". So the one place where props and fingers meet was never checked. A check that passes on footage with visible penetration is broken, not lenient.
+- **Fix:** `scripts/check_solids.py` with no contact exemption, at step 1: triangle overlap of every held prop (and its children) against the holder's skin; finger bone points inside box props; arm skin inside the own torso/head (body parts from the rest pose by nearest bone, because some rigs deform through a mesh-deform cage and carry no bone weights); a camera-side "read" test; brow hair vs glasses rims; glasses vs head. Make it fail on the reported frame first, then fix until it passes.
+
+### 37. Grips that touch, not intersect
+- **Seen:** a flat curl preset left fingertips inside the phone and the slip floating in front of open fingers.
+- **Fix:** `scripts/contact_grip.py`. Fingers are capsules (radius ~8–10 mm); the prop is a box or cylinder in its own space. Each finger curls in 2° steps until the next step would bring it closer than its radius, and a finger that starts inside opens first. Cap thumbs (~35°) so a thumb with nothing to touch does not fold into the palm. Before solving: straighten the fingers, then move the prop along the palm normal until it touches no skin (`lift_clear`, skipping the thumb that will close on top), then solve. Key the solved curls per prop phase (stack, empty hand, slip) with a short blend between.
+- **Gotcha:** a keyed-hidden prop is not evaluated, so its `matrix_world` is stale while hidden. Unhide it for the solve. To re-place a bone-parented prop, clear its parent, set the world matrix from the bone, and re-parent keeping the world matrix; multiplying the old `matrix_world` piles offsets on offsets.
+- **Phone:** rest it on the palm heel and tip it up onto the relaxed fingertips (here 12°) instead of laying it flat across a curled hand, where the thumb root cuts its edge.
+
+### 38. Arm through the body during a gesture
+- **Seen:** a forehead slap. Both keys were clean, but in the 15 frames between them the forearm swept through the chest.
+- **Fix:** aim the slap at a ray-cast point on the forehead (rotated by the head's pitch at that moment, because the character looks down), add an intermediate "hand up and out" key before the contact key, and pull the elbow pole outward. Run the limb check at step 1 over every transition; stills at the keys never show it.
+
+### 39. Glasses hiding the eyes, rims through the brows and ears
+- **Seen:** at phone size the eyes were not visible behind the glasses, and the bushy brows passed through the rim.
+- **Cause:** the rim's top bar sat on the eye line, and the brows came down over it. Squinted lids made it worse.
+- **Fix:** tip the frame front down a few degrees about the ear-rest pivot (compute the front point from the rim mesh, not the object origin, or the angle comes out several times too big), move it a few mm forward, and open the lids a few mm. Raise each temple about its hinge until it rides over the ear root instead of cutting it. Do not move brow bones driven through a lattice: the brow hair breaks. Check with 100 % crops of the eyes from the shot camera.
+
+### 40. Screen text in the wrong language
+- **Seen:** the phone screen showed a right-to-left UI; the reviewer wanted the English app.
+- **Fix:** use real English app screenshots for every screen texture. Remove transient overlays (snackbars, "undo" toasts) and the status bar, and fill the gaps with the background colour, keeping the screen aspect. Ask once which UI language the market sees; do not guess from the dialogue language.
+
 ---
 
 ## Audience data (after posting)
