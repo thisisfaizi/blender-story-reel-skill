@@ -84,7 +84,7 @@ If `blender -b` prints nothing and sits at 0% CPU in state U, run `sample <pid>`
 - `scripts/check_twist.py`: flags forearm/wrist twist that is too fast or too large between gesture keys (the "motor arm").
 - `scripts/render_stills.py`: render chosen frames at review resolution, plus 50 mm close-ups at named bones. Each close-up must really be close: if it looks like the wide shot, camera-bound markers won.
 - Check the solver's `PALM_AXIS` against where the curled fingertips actually sit before you apply a grip.
-- `scripts/phonemes.py` (plain Python with torch and transformers): audio → timed phonemes (wav2vec2 espeak CTC; no phonemizer needed).
+- `scripts/phonemes.py` (plain Python with torch and transformers): audio → timed phonemes (wav2vec2 espeak CTC; no phonemizer needed). Run it with `HF_HUB_OFFLINE=1` once the model is cached: otherwise the script can write its output and then never exit, waiting on a Hugging Face background thread, which stalls a pipeline that chains the next step after it.
 - `scripts/lipsync_visemes.py` (plain Python): phonemes + loudness + speaker segments → per-frame jaw open and corner round/wide values per character.
 
 ## Keeping this skill current
