@@ -39,6 +39,7 @@ The skill is written for the rust-blender-mcp / headless `blender -b` workflow, 
 - 1.5.0: corrections 36–40 ("you have no solid things"): new `scripts/check_solids.py` (no contact exemption, every frame, arm through body, glasses vs brows/head) and `scripts/contact_grip.py` (fingers curl until they touch; seat the prop on the palm first). Slap/scratch gestures need a ray-cast target and an in-between key; glasses must show the eyes; screens in the audience's language.
 - 1.5.1: correction 41: a fix can break other shots (prop focus at a fixed distance, thumb on a raised glass, a stray Urdu label, a squint behind glasses). `open_until_clear` mesh pass in `contact_grip.py`; allow a solid-check flag only after projecting it onto the still.
 - 1.5.2: correction 42: never keep the only copy of a project on a USB drive or render frames to one; mirror to the internal disk and keep scripts in git.
+- 1.5.3: corrections 43–45 from self-review: a glass hidden in a big fist, a screen push-in that must be parented to the phone, a palm-down rest spinning the wrist into palm-up asks.
 
 ## Credits
 

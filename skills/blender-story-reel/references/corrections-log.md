@@ -254,6 +254,20 @@ Append new entries at the bottom. Keep them generic.
 - **Cause:** a single copy on removable flash, with a long render writing thousands of frames to the same drive (heat and constant writes are what flash controllers fail under). exFAT on macOS also adds `._*` files that confuse frame counters.
 - **Fix:** keep the project (scripts, .blend files, textures, voice stems) on the internal disk, or mirror it there at least after every working session (`rsync -a --exclude '._*'`). Render frames to the internal disk, not to a USB stick. Keep scripts in a git repo with an off-machine remote. If a drive starts dropping: stop all writes, do not run repair/format, copy the most important folder first, one small folder at a time, from a USB 2.0 port.
 
+### 43. A held glass vanished inside a big fist (found in self-review)
+- **Seen:** in a front medium shot the chai glass was hidden: only a fist showed, and the "sip" read as a fist raised to the chest.
+- **Cause:** an 8.5 cm glass in a large cartoon hand is shorter than the fist, and the raised pose stopped at the chest.
+- **Fix:** make a hand-held glass taller than the fist (about 10 cm, so its rim and base show above and below), and pose a sip with the rim at the mouth, not at the chin. Zoom the still: the glass and its tea must be visible in every shot that has the hand.
+
+### 44. A screen push-in drifted off the phone and started inside the holder's head (found in self-review)
+- **Seen:** the push-in on a hand-held phone showed the phone at the frame edge, and its first frames were a blur.
+- **Cause:** the camera was keyed in world space from one sampled pose; chest noise and gesture keys moved the phone a few cm, which is a lot at 20–30 cm. Started 36 cm out along the screen normal, the camera sat inside the head of the character looking at the screen.
+- **Fix:** parent the push-in camera to the phone and key it in the phone's own space (eye on the screen normal, up = the phone's long axis). Keep the start distance short (about 25 cm, wider lens) so nothing comes between the camera and the screen.
+
+### 45. A palm-up ask from a palm-down rest spun the wrist (found by `check_twist.py`)
+- **Seen:** the twist check flagged 8–10°/frame on the free hand each time it went from resting on the thigh (palm down) to an open "asking" hand (palm up).
+- **Fix:** pick the rest pose's palm to match the gestures it alternates with. An old man resting a hand palm-up on his thigh, then lifting it palm-up to ask, never spins. Re-run the twist check after any pose-table change.
+
 ---
 
 ## Audience data (after posting)

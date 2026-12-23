@@ -32,12 +32,15 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 - Find the palm from ANATOMY, never from a test curl: right palm = (index knuckle - pinky knuckle) x finger direction, left = finger x (index - pinky). A test curl only tells you which way +rotation moves the tip, and that can be extension. Then run `scripts/check_hand_anatomy.py` on every holding pose: prop on the palm side, fingers flexed forwards, thumb where you meant it (up for a glass). Pose palm rolls with that axis, not with a generic "Z = thumb" rule. It can differ between the left and right hands of the same rig.
 - A phone lies across the palm, with the fingers over its far edge. It is never on the back of the hand, and never between straight fingers.
 - A glass stands upright in the fist: thumb up, glass axis along the thumb-side wrist axis, fingers keyed to close only once it is held.
+- A hand-held glass must be taller than the fist (about 10 cm) or it disappears in front shots; a sip puts the rim at the mouth.
+- Choose a free hand's rest palm to match its gestures (palm-up rest for palm-up asks): a palm-down rest to a palm-up gesture spins the wrist.
 - Gesture poses for the free hand must not reset the arm that holds the prop. Build gesture poses as "holding pose + other arm".
 - Solve every grip by contact (`scripts/contact_grip.py`): seat the prop on the palm first (lift it along the palm normal until it touches no skin), then curl each finger until it touches, never into it. Cap the thumb. Unhide keyed-hidden props while solving (stale matrices).
 - A gesture that reaches the own head (slap, scratch, salute) needs an intermediate "hand up and out" key and a ray-cast target on the skin; check the frames BETWEEN the keys.
 
 **Props**
 - Close-ups of a held prop focus on the prop object (`dof.focus_object`), not a fixed distance: when the prop moves, a fixed focus goes soft.
+- A push-in on a hand-held screen: parent the camera to the prop and key it in the prop's space, starting close (about 25 cm), or the screen drifts off-frame and the holder's head blocks the start.
 - Every screen or sign uses the language the audience reads (ask once); English app screenshots for an English market, with toasts and status bar removed.
 - Glass must look like glass: very low alpha (~0.06), low specular, blended, with visible tea inside. An opaque white glass reads as a mouse.
 - Check that no later line in the script overrides a material setting you just changed (search for the material name).
