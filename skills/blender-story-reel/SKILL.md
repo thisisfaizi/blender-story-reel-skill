@@ -2,7 +2,7 @@
 name: blender-story-reel
 description: "Make a short story reel or film in Blender with rigged cartoon characters (dialogue, lip sync, props in hands, furniture, several shots) and get it past a picky human reviewer the first time. Use when building or reviewing character shots, posing hands that hold a phone/glass/cup, fixing fingers or thumbs that look wrong, adding lip sync from a voice track, dressing characters (vests, kameez, shalwar, hair, beard), seating characters on chairs and benches, or before starting any long render. Built from a real list of corrections a client made; read references/corrections-log.md before the first review."
 metadata:
-  version: 1.5.1
+  version: 1.5.2
 ---
 
 # Blender story reel
@@ -69,6 +69,7 @@ When the reviewer sends a screenshot, first check whether it comes from an **old
 - No credits or tool names on screen unless asked. Put CC-BY attribution in the post caption, e.g. "Characters: Snow, Vincent, Einar © Blender Foundation | studio.blender.org (CC-BY)".
 - No text in scenes except the end card.
 - Plan the reel for a 14 s attention span: problem in the first 3 s, product name and screen by 10–12 s, total 25–30 s. A 50 s+ story puts the call to action where few viewers reach it. If a long cut is already rendered, re-edit it from the same frames at dialogue pauses (correction 29). A small contact strip through the reel is fine when the owner asks for it.
+- Keep the project and the render output on the internal disk (or mirror it there every session), never only on a USB drive; keep scripts in git (correction 42).
 - Back up the previous MP4 before overwriting it. Report what changed and what is still rendering.
 
 ## References

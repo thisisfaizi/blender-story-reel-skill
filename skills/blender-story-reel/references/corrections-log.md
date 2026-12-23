@@ -249,6 +249,11 @@ Append new entries at the bottom. Keep them generic.
 - **Fix:** (a) focus a close-up on the prop object itself (`dof.focus_object`), never on a number; (b) after the capsule solve, open each finger at mesh level until the prop cuts no skin (`open_until_clear`), thumb first; (c) read every label on a screen texture at full size, not just the headline; (d) cap squints at about 25 % for a character with glasses.
 - **Rule:** after any fix, re-render review stills of EVERY shot, not only the one fixed, and re-run the solid check at step 1.
 
+### 42. The only copy of the project was on a USB drive that died mid-render
+- **Seen:** the scene, rigs, set and fix scripts lived only on an external exFAT USB drive. It dropped off the bus during the final render; after that it showed up for a few seconds and disconnected on every read, on two Macs ports and on Windows. Days of fixes became unreachable one step before delivery.
+- **Cause:** a single copy on removable flash, with a long render writing thousands of frames to the same drive (heat and constant writes are what flash controllers fail under). exFAT on macOS also adds `._*` files that confuse frame counters.
+- **Fix:** keep the project (scripts, .blend files, textures, voice stems) on the internal disk, or mirror it there at least after every working session (`rsync -a --exclude '._*'`). Render frames to the internal disk, not to a USB stick. Keep scripts in a git repo with an off-machine remote. If a drive starts dropping: stop all writes, do not run repair/format, copy the most important folder first, one small folder at a time, from a USB 2.0 port.
+
 ---
 
 ## Audience data (after posting)
