@@ -40,6 +40,7 @@ The skill is written for the rust-blender-mcp / headless `blender -b` workflow, 
 - 1.5.1: correction 41: a fix can break other shots (prop focus at a fixed distance, thumb on a raised glass, a stray Urdu label, a squint behind glasses). `open_until_clear` mesh pass in `contact_grip.py`; allow a solid-check flag only after projecting it onto the still.
 - 1.5.2: correction 42: never keep the only copy of a project on a USB drive or render frames to one; mirror to the internal disk and keep scripts in git.
 - 1.5.3: corrections 43–45 from self-review: a glass hidden in a big fist, a screen push-in that must be parented to the phone, a palm-down rest spinning the wrist into palm-up asks.
+- 1.5.4: corrections 46–48 from review: resting hands palm down in a draped cascade, solved and checked against the character's own trousers with triangle overlap (new `scripts/check_lap.py`); point tests on cloth are unreliable; held props rest on the lap, not at head height. Correction 45's palm-up rest is superseded.
 
 ## Credits
 

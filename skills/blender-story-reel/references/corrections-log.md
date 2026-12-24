@@ -266,7 +266,24 @@ Append new entries at the bottom. Keep them generic.
 
 ### 45. A palm-up ask from a palm-down rest spun the wrist (found by `check_twist.py`)
 - **Seen:** the twist check flagged 8–10°/frame on the free hand each time it went from resting on the thigh (palm down) to an open "asking" hand (palm up).
-- **Fix:** pick the rest pose's palm to match the gestures it alternates with. An old man resting a hand palm-up on his thigh, then lifting it palm-up to ask, never spins. Re-run the twist check after any pose-table change.
+- **Fix (superseded by 46):** pick the rest pose's palm to match the gestures it alternates with. An old man resting a hand palm-up on his thigh, then lifting it palm-up to ask, never spins. Re-run the twist check after any pose-table change.
+- **Update:** the reviewer rejected the palm-up rest (correction 46). Keep the palm-down rest and fix the spin with timing instead: give each rest↔ask move about 0.7–0.85 s and let the forearm carry about two thirds of the turn (a real forearm does the pronation). That brought the check from 14°/frame to 0 flags.
+
+### 46. Resting hands looked like robot hands, and the fingertips sank into the trousers
+- **Seen:** a seated character's free hand lay palm-up on the knee with straight, evenly curled fingers: "a hand with no tissues or bones". From another angle only the fingertip pads showed, poking out of the trouser cloth.
+- **Cause:** the rest pose was chosen to avoid a wrist spin (correction 45), not from how a seated person rests a hand. All fingers had one uniform curl, and nothing tested the fingers against the character's own trousers (the solid check skipped trousers and fingers).
+- **Fix:** a free hand at rest lies palm DOWN on the thigh, the wrist on top of the thigh about halfway to the knee, the hand along the thigh and tipped a little toward the other leg. Fingers rest in a cascade: on a surface they are nearly flat (knuckle about 5–11°, middle joint 12–18°, tip 5–8°), flexing a little more from index to pinky, and then drape over the curve of the thigh. Solve it by contact: lower the palm until its faces first touch the cloth, then back off 2 mm. Curl each finger from the cascade in 2° steps until it touches the cloth (at most about +30°). A finger that starts in the cloth opens at most about 8–12°; if it is still in, raise the hand 2 mm and solve again, never bend it backwards. Give asking gestures the same cascade, softer, and key the finger snapshot (rest or open) with every gesture key.
+- **Check:** `scripts/check_lap.py` on every frame: hand faces vs trouser faces as real triangles. Run it with `selftest` first: it must flag the resting hands when the trousers are lifted 4 cm.
+
+### 47. Point inside/outside tests on cloth gave wrong answers in both directions (found while fixing 46)
+- **Seen:** a solver that used the nearest-face normal said fingers 10 cm above the thigh were "inside". A ray-parity version said the same; the triangle-overlap check disagreed with both.
+- **Cause:** trousers are an open, layered mesh. Far from the surface the nearest-face normal is no guide, and a ray can leave through an inner layer.
+- **Fix:** test contact with the same triangle overlap the check uses: label the hand's faces per finger and palm by distance to their bones, with the hand lifted in the air. For a one-mesh body, label lap faces as everything far from both arms. Solve against those faces. A solver and a check that measure differently will disagree, and the check is the one the reviewer agrees with.
+
+### 48. A held prop parked at head height for the whole episode
+- **Seen:** the slip-pad hand stayed raised beside the character's head in every shot, the elbow thrust back ("why is he in this posture").
+- **Cause:** an earlier episode's short wind-up pose was reused as the hold pose for the whole episode.
+- **Fix:** between gestures, a held prop rests where a real person keeps it. A pad or phone sits in the hand on the lap or thigh, near the knee, palm in and up, so the prop is visible. Raise it only for the line that needs it, and solve the grip in a pose clear of the lap (the grip is in the hand's own space).
 
 ---
 
